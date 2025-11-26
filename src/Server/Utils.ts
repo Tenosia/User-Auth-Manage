@@ -3,22 +3,33 @@ import { IncomingMessage } from 'http';
 
 export class Utils {
   private static getBaseUrl(req: IncomingMessage): string {
-    return `http://${req.headers.host}/`;
+    const host = req.headers.host || 'localhost';
+    return `http://${host}/`;
   }
 
   public static getUrlBasePath(req: IncomingMessage): string {
-    if (req && req.url) {
-      const parsedUrl = new URL(req.url, this.getBaseUrl(req));
-      return parsedUrl.pathname.split('/')[1];
+    if (!req?.url) {
+      return '';
     }
 
-    return '';
+    try {
+      const parsedUrl = new URL(req.url, this.getBaseUrl(req));
+      const pathSegments = parsedUrl.pathname.split('/').filter(segment => segment.length > 0);
+      return pathSegments[0] || '';
+    } catch {
+      return '';
+    }
   }
 
   public static getUrlParameters(req: IncomingMessage): URLSearchParams | undefined {
-    if (req && req.url) {
-      return new URL(req.url, this.getBaseUrl(req)).searchParams;
-    } else {
+    if (!req?.url) {
+      return undefined;
+    }
+
+    try {
+      const parsedUrl = new URL(req.url, this.getBaseUrl(req));
+      return parsedUrl.searchParams;
+    } catch {
       return undefined;
     }
   }

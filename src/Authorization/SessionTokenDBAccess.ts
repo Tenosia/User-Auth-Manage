@@ -1,39 +1,16 @@
 import { SessionToken } from './../Server/Model';
-import * as Nedb from 'nedb';
+import { DatabaseBase } from './../Shared/DatabaseBase';
 
-export class SessionTokenDBAccess {
-  private nedb: Nedb;
-
+export class SessionTokenDBAccess extends DatabaseBase {
   constructor() {
-    this.nedb = new Nedb('database/SessionToken.db');
-    this.nedb.loadDatabase();
+    super('SessionToken.db');
   }
 
   public async storeSessionToken(token: SessionToken): Promise<void> {
-    return new Promise((resolve, reject) => {
-      this.nedb.insert(token, (err: Error | null) => {
-        if (err) {
-          reject(err);
-        } else {
-          resolve();
-        }
-      });
-    });
+    await this.insert(token);
   }
 
   public async getToken(tokenId: string): Promise<SessionToken | undefined> {
-    return new Promise((resolve, reject) => {
-      this.nedb.find({ tokenId }, (err: Error, docs: any) => {
-        if (err) {
-          reject(err);
-        } else {
-          if (docs.length === 0) {
-            resolve(undefined);
-          } else {
-            resolve(docs[0]);
-          }
-        }
-      });
-    });
+    return this.findOne<SessionToken>({ tokenId });
   }
 }

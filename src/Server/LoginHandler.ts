@@ -30,20 +30,22 @@ export class LoginHandler extends BaseRequestHandler {
 
   private async handlePost() {
     try {
-      const body: Account = await this.getRequestBody();
+      const body: Account = await this.getRequestBody<Account>();
+      
+      if (!body.username || !body.password) {
+        this.respondBadRequest('Username and password are required');
+        return;
+      }
+
       const sessionToken = await this.tokenGenerator.generateToken(body);
       if (sessionToken) {
-        this.res.statusCode = HTTP_CODES.CREATED;
-        this.res.writeHead(HTTP_CODES.CREATED, {
-          'Content-Type': 'application/json',
-        });
-        this.res.write(JSON.stringify(sessionToken));
+        this.respondJsonObject(HTTP_CODES.CREATED, sessionToken);
       } else {
-        this.res.statusCode = HTTP_CODES.NOT_FOUND;
-        this.res.write('Invalid username and/or password');
+        this.respondText(HTTP_CODES.NOT_FOUND, 'Invalid username and/or password');
       }
     } catch (err) {
-      this.res.write('Error: ' + err.message);
+      const error = err as Error;
+      this.respondBadRequest(`Error: ${error.message}`);
     }
   }
 }
